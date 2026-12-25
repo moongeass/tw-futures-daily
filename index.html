@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台股期貨盤後數據彙整</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Segoe UI", -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 14px 36px 14px;
+      min-height: 100vh;
+    }
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+    .header {
+      background: linear-gradient(90deg, #172e4d 0%, #1e3a5f 65%, #234672 100%);
+      color: #ffffff;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+    .header-sub {
+      font-size: 12.5px;
+      color: #bae6fd;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-accent {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+    }
+    .btn-accent:hover { background: #0284c7; }
+    select.date-select {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sub-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #475569;
+    }
+    .sub-bar strong { color: #0f172a; }
+    .action-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-light {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .btn-light:hover { background: #e2e8f0; }
+
+    .body-grid {
+      padding: 18px 20px 16px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.06fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .panel {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .panel-head {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .panel-head .unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 9px;
+      text-align: right;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 9px;
+      text-align: right;
+      border-top: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    th.col-l, td.col-l { text-align: left; padding-left: 14px; }
+    th.col-c, td.col-c { text-align: center; }
+    td:last-child, th:last-child { padding-right: 14px; }
+
+    .bold { font-weight: 700; }
+    .heavy { font-weight: 900; }
+    .big-num { font-size: 15.5px; font-weight: 900; }
+    .sub-tag { font-size: 11px; color: #64748b; font-weight: 600; }
+
+    .up { color: #dc2626; }
+    .down { color: #15803d; }
+    .flat { color: #475569; }
+
+    .tint-up { background: #fff1f2; }
+    .tint-down { background: #f0fdf4; }
+    .tint-flat { background: #ffffff; }
+    .cell-up { background: #fff1f2; }
+    .cell-down { background: #f0fdf4; }
+    .cell-lu { background: #ffe4e6; color: #be123c; font-weight: 900; }
+    .cell-ld { background: #dcfce7; color: #166534; font-weight: 900; }
+
+    tr.total-row td {
+      border-top: 2px solid #94a3b8;
+      background: #f1f5f9;
+      font-weight: 900;
+    }
+    tr.highlight-row td { font-weight: 900; }
+
+    .inst-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .inst-cell {
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .inst-cell:nth-child(odd) { border-right: 1px solid #e2e8f0; }
+    .inst-cell.inst-total { background: #ffe4e6; }
+    .inst-cell.inst-total-down { background: #dcfce7; }
+    .inst-name { font-size: 13.5px; font-weight: 700; color: #1e293b; }
+    .inst-val { font-size: 16.5px; font-weight: 900; }
+    .inst-subbar {
+      padding: 7px 14px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer {
+      padding: 11px 22px 13px 22px;
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 860px) {
+      body { padding: 8px 6px 24px 6px; }
+      .shell { width: 100%; border-radius: 10px; }
+      .header { padding: 14px 14px; }
+      .header-title { font-size: 18px; }
+      .sub-bar { padding: 10px 14px; font-size: 12px; }
+      .body-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px 10px 12px 10px;
+        gap: 10px;
+      }
+      .panel { width: 100%; max-width: 100%; }
+      .panel-head { padding: 7px 10px; font-size: 13px; }
+      table { font-size: 12px; }
+      th { font-size: 11px; padding: 6px 4px; }
+      td { padding: 8px 4px; }
+      .big-num { font-size: 13px; }
+      .inst-cell { padding: 9px 10px; }
+      .inst-name { font-size: 12.5px; }
+      .inst-val { font-size: 14.5px; }
+      .inst-subbar { padding: 6px 10px; font-size: 11.5px; }
+      th.col-l, td.col-l { padding-left: 8px; }
+      td:last-child, th:last-child { padding-right: 8px; }
+      .sub-tag { display: block; font-size: 10px; }
+      .footer { padding: 10px 12px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div>
+        <div class="header-title">台股期貨盤後數據彙整表</div>
+        <div class="header-sub" id="headerSub">載入中...</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btnPrev" title="前一個交易日">◀ 前一日</button>
+        <select class="date-select" id="dateSelect" aria-label="選擇交易日"></select>
+        <button class="btn" id="btnNext" title="後一個交易日">後一日 ▶</button>
+      </div>
+    </header>
+
+    <div class="sub-bar">
+      <div id="metaLine">載入中...</div>
+      <div class="action-links">
+        <button class="btn-light" id="btnCopy">📋 複製文字摘要</button>
+        <a class="btn-light" href="latest_chart.png" download id="btnDownloadPng">🖼️ 下載最新圖表 PNG</a>
+      </div>
+    </div>
+
+    <main class="body-grid" id="dashboardRoot"></main>
+
+    <footer class="footer">
+      <span>資料來源：TWSE 臺灣證券交易所 • TPEx 櫃買中心 • TAIFEX 期交所 • SGX 新加坡交易所</span>
+      <span>紅＝漲／買超／偏多　綠＝跌／賣超／偏空</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">已複製到剪貼簿</div>
+
+  <script id="embedded-data" type="application/json">{"updated_at": "2026-12-25 19:06:36", "latest_date": "2026-12-24", "dates": ["2026-12-24", "2026-12-23", "2026-12-22", "2026-12-21", "2026-12-18", "2026-12-17", "2026-12-16"], "records": {"2026-12-16": {"date": "2026-12-16", "prev_date": "2026-12-15", "generated_at": "2026-12-17 17:33:45", "twse": {"breadth": {"down": 281, "flat": 79, "limit_down": 0, "limit_up": 30, "up": 715}, "date": "2026-12-16", "index": {"change": 764.46, "close": 36866.52, "pct": 2.12, "turnover_yi": 8955.45}}, "tpex": {"breadth": {"down": 241, "flat": 65, "limit_down": 2, "limit_up": 23, "up": 568}, "date": "2026-12-16", "index": {"change": 10.15, "close": 290.92, "pct": 3.62, "turnover_yi": 1659.86}}, "institutional": {"date": "2026-12-16", "dealer_hedge_yi": 40.86, "dealer_prop_yi": -7.12, "dealer_total_yi": 33.74, "foreign_dealer_yi": 0.0, "foreign_yi": 0.56, "total_yi": 46.13, "trust_yi": 11.82}, "tx_day": {"change": 842.0, "close": 36826.0, "contract": "202612", "pct": 2.34}, "tx_night": {"change": -196.0, "close": 35788.0, "contract": "202612", "pct": -0.54}, "ftse_taiwan": {"note": "歷史查詢無即時盤後"}, "futures_oi": {"date": "2026-12-16", "dealer": 120, "foreign": -99571, "total": -4625, "trust": 94826}, "options_oi": {"date": "2026-12-16", "dealer": 6671, "foreign": 14567, "total": -1907, "trust": -23145}, "large_traders": {"all_contracts": 7284, "date": "2026-12-16", "far": -224, "near": 7508, "near_month": "202701"}, "deltas": {"futures_oi": {"foreign": -6142, "trust": 2561, "dealer": -255, "total": -3836}, "options_oi": {"foreign": -3480, "trust": 11406, "dealer": -5657, "total": 2269}, "large_traders": {"all_contracts": 2180, "near": 8749, "far": -6569}}}, "2026-12-17": {"date": "2026-12-17", "prev_date": "2026-12-16", "generated_at": "2026-12-17 17:35:42", "twse": {"breadth": {"down": 189, "flat": 48, "limit_down": 2, "limit_up": 66, "up": 841}, "date": "2026-12-17", "index": {"change": 1400.71, "close": 38267.23, "pct": 3.8, "turnover_yi": 7648.65}}, "tpex": {"breadth": {"down": 119, "flat": 52, "limit_down": 0, "limit_up": 56, "up": 705}, "date": "2026-12-17", "index": {"change": 12.7, "close": 303.62, "pct": 4.37, "turnover_yi": 1351.46}}, "institutional": {"date": "2026-12-17", "dealer_hedge_yi": 19.59, "dealer_prop_yi": 37.35, "dealer_total_yi": 56.94, "foreign_dealer_yi": 0.0, "foreign_yi": -96.22, "total_yi": 129.5, "trust_yi": 168.78}, "tx_day": {"change": 1615.0, "close": 38529.0, "contract": "202701", "pct": 4.38}, "tx_night": {"change": 935.0, "close": 37849.0, "contract": "202701", "pct": 2.53}, "ftse_taiwan": {"change": 26.5, "close": 3315.5, "pct": 0.81, "session": "T+1", "symbol": "TWNZ26", "updated": "12/17 17:20"}, "futures_oi": {"date": null, "dealer": -1155, "foreign": -101935, "total": -3314, "trust": 99776}, "options_oi": {"date": null, "dealer": 13533, "foreign": 16566, "total": 4319, "trust": -25780}, "large_traders": {"all_contracts": 12991, "date": "2026-12-17", "far": -177, "near": 13168, "near_month": "202701"}, "deltas": {"futures_oi": {"foreign": -2364, "trust": 4950, "dealer": -1275, "total": 1311}, "options_oi": {"foreign": 1999, "trust": -2635, "dealer": 6862, "total": 6226}, "large_traders": {"all_contracts": 5707, "near": 5660, "far": 47}}}, "2026-12-18": {"date": "2026-12-18", "prev_date": "2026-12-17", "generated_at": "2026-12-18 15:40:29", "twse": {"breadth": {"down": 411, "flat": 69, "limit_down": 2, "limit_up": 28, "up": 600}, "date": "2026-12-18", "index": {"change": 170.15, "close": 38437.38, "pct": 0.44, "turnover_yi": 10436.06}}, "tpex": {"breadth": {"down": 413, "flat": 76, "limit_down": 4, "limit_up": 22, "up": 388}, "date": "2026-12-18", "index": {"change": -3.46, "close": 300.16, "pct": -1.14, "turnover_yi": 1904.92}}, "institutional": {"date": "2026-12-18", "dealer_hedge_yi": -11.57, "dealer_prop_yi": 29.38, "dealer_total_yi": 17.81, "foreign_dealer_yi": 0.0, "foreign_yi": 207.71, "total_yi": 205.02, "trust_yi": -20.51}, "tx_day": {"change": 220.0, "close": 38757.0, "contract": "202701", "pct": 0.57}, "tx_night": {"change": 1538.0, "close": 40075.0, "contract": "202701", "pct": 3.99}, "ftse_taiwan": {"change": 15.5, "close": 3293.75, "pct": 0.47, "session": "T+1", "symbol": "TWNZ26", "updated": "12/18 15:24"}, "futures_oi": {"date": null, "dealer": -2171, "foreign": -104631, "total": -6253, "trust": 100549}, "options_oi": {"date": null, "dealer": 7986, "foreign": 18096, "total": 958, "trust": -25124}, "large_traders": {"all_contracts": 10239, "date": "2026-12-18", "far": -216, "near": 10455, "near_month": "202701"}, "deltas": {"futures_oi": {"foreign": -2696, "trust": 773, "dealer": -1016, "total": -2939}, "options_oi": {"foreign": 1530, "trust": 656, "dealer": -5547, "total": -3361}, "large_traders": {"all_contracts": -2752, "near": -2713, "far": -39}}}, "2026-12-21": {"date": "2026-12-21", "prev_date": "2026-12-18", "generated_at": "2026-12-21 15:40:02", "twse": {"breadth": {"down": 157, "flat": 57, "limit_down": 0, "limit_up": 28, "up": 868}, "date": "2026-12-21", "index": {"change": 1083.31, "close": 39520.69, "pct": 2.82, "turnover_yi": 7462.54}}, "tpex": {"breadth": {"down": 223, "flat": 61, "limit_down": 4, "limit_up": 35, "up": 591}, "date": "2026-12-21", "index": {"change": 4.64, "close": 304.8, "pct": 1.55, "turnover_yi": 1413.92}}, "institutional": {"date": "2026-12-21", "dealer_hedge_yi": 22.74, "dealer_prop_yi": 75.08, "dealer_total_yi": 97.82, "foreign_dealer_yi": 0.0, "foreign_yi": 472.15, "total_yi": 602.88, "trust_yi": 32.91}, "tx_day": {"change": 1144.0, "close": 39873.0, "contract": "202701", "pct": 2.95}, "tx_night": {"change": 842.0, "close": 39571.0, "contract": "202701", "pct": 2.17}, "ftse_taiwan": {"change": 12.25, "close": 3373.25, "pct": 0.36, "session": "T+1", "symbol": "TWNZ26", "updated": "12/21 15:26"}, "futures_oi": {"date": null, "dealer": -3280, "foreign": -107488, "total": -8382, "trust": 102386}, "options_oi": {"date": null, "dealer": 11698, "foreign": 17881, "total": 3255, "trust": -26324}, "large_traders": {"all_contracts": 10469, "date": "2026-12-21", "far": -302, "near": 10771, "near_month": "202701"}, "deltas": {"futures_oi": {"foreign": -2857, "trust": 1837, "dealer": -1109, "total": -2129}, "options_oi": {"foreign": -215, "trust": -1200, "dealer": 3712, "total": 2297}, "large_traders": {"all_contracts": 230, "near": 316, "far": -86}}}, "2026-12-22": {"date": "2026-12-22", "prev_date": "2026-12-21", "generated_at": "2026-12-22 15:40:03", "twse": {"breadth": {"down": 522, "flat": 101, "limit_down": 5, "limit_up": 20, "up": 453}, "date": "2026-12-22", "index": {"change": -853.2, "close": 38667.49, "pct": -2.16, "turnover_yi": 7260.05}}, "tpex": {"breadth": {"down": 390, "flat": 88, "limit_down": 0, "limit_up": 29, "up": 380}, "date": "2026-12-22", "index": {"change": -0.79, "close": 304.01, "pct": -0.26, "turnover_yi": 1960.59}}, "institutional": {"date": "2026-12-22", "dealer_hedge_yi": -3.8, "dealer_prop_yi": 3.92, "dealer_total_yi": 0.12, "foreign_dealer_yi": 0.0, "foreign_yi": -158.11, "total_yi": -191.27, "trust_yi": -33.28}, "tx_day": {"change": -940.0, "close": 38952.0, "contract": "202701", "pct": -2.36}, "tx_night": {"change": -12.0, "close": 39880.0, "contract": "202701", "pct": -0.03}, "ftse_taiwan": {"change": -10.0, "close": 3258.0, "pct": -0.31, "session": "T+1", "symbol": "TWNZ26", "updated": "12/22 15:26"}, "futures_oi": {"date": null, "dealer": -3277, "foreign": -105166, "total": -8189, "trust": 100254}, "options_oi": {"date": null, "dealer": 7861, "foreign": 17185, "total": -358, "trust": -25404}, "large_traders": {"all_contracts": 8872, "date": "2026-12-22", "far": -378, "near": 9250, "near_month": "202701"}, "deltas": {"futures_oi": {"foreign": 2322, "trust": -2132, "dealer": 3, "total": 193}, "options_oi": {"foreign": -696, "trust": 920, "dealer": -3837, "total": -3613}, "large_traders": {"all_contracts": -1597, "near": -1521, "far": -76}}}, "2026-12-23": {"date": "2026-12-23", "prev_date": "2026-12-22", "generated_at": "2026-12-23 15:40:02", "twse": {"breadth": {"down": 830, "flat": 56, "limit_down": 26, "limit_up": 13, "up": 187}, "date": "2026-12-23", "index": {"change": -1396.36, "close": 37271.13, "pct": -3.61, "turnover_yi": 7315.67}}, "tpex": {"breadth": {"down": 592, "flat": 50, "limit_down": 29, "limit_up": 24, "up": 219}, "date": "2026-12-23", "index": {"change": -14.07, "close": 289.94, "pct": -4.63, "turnover_yi": 1552.59}}, "institutional": {"date": "2026-12-23", "dealer_hedge_yi": -22.81, "dealer_prop_yi": -35.93, "dealer_total_yi": -58.74, "foreign_dealer_yi": 0.0, "foreign_yi": 103.9, "total_yi": -32.04, "trust_yi": -77.19}, "tx_day": {"change": -1535.0, "close": 37391.0, "contract": "202701", "pct": -3.94}, "tx_night": {"change": -334.0, "close": 38592.0, "contract": "202701", "pct": -0.86}, "ftse_taiwan": {"change": 32.75, "close": 3163.75, "pct": 1.05, "session": "T+1", "symbol": "TWNZ26", "updated": "12/23 15:25"}, "futures_oi": {"date": null, "dealer": -2083, "foreign": -98603, "total": -4321, "trust": 96365}, "options_oi": {"date": null, "dealer": 5531, "foreign": 13755, "total": -4200, "trust": -23486}, "large_traders": {"all_contracts": 8902, "date": "2026-12-23", "far": -493, "near": 9395, "near_month": "202701"}, "deltas": {"futures_oi": {"foreign": 6563, "trust": -3889, "dealer": 1194, "total": 3868}, "options_oi": {"foreign": -3430, "trust": 1918, "dealer": -2330, "total": -3842}, "large_traders": {"all_contracts": 30, "near": 145, "far": -115}}}, "2026-12-24": {"date": "2026-12-24", "prev_date": "2026-12-23", "generated_at": "2026-12-24 15:40:02", "twse": {"breadth": {"down": 321, "flat": 105, "limit_down": 1, "limit_up": 18, "up": 651}, "date": "2026-12-24", "index": {"change": 768.89, "close": 38040.02, "pct": 2.06, "turnover_yi": 5864.89}}, "tpex": {"breadth": {"down": 305, "flat": 89, "limit_down": 5, "limit_up": 27, "up": 477}, "date": "2026-12-24", "index": {"change": 0.28, "close": 290.22, "pct": 0.1, "turnover_yi": 1409.46}}, "institutional": {"date": "2026-12-24", "dealer_hedge_yi": 6.18, "dealer_prop_yi": 14.51, "dealer_total_yi": 20.69, "foreign_dealer_yi": 0.0, "foreign_yi": 253.0, "total_yi": 246.59, "trust_yi": -27.09}, "tx_day": {"change": 942.0, "close": 38306.0, "contract": "202701", "pct": 2.52}, "tx_night": {"change": 798.0, "close": 38162.0, "contract": "202701", "pct": 2.14}, "ftse_taiwan": {"change": 0.0, "close": 3208.0, "pct": 0.0, "session": "T+1", "symbol": "TWNZ26", "updated": "12/24 15:25"}, "futures_oi": {"date": "2026-12-24", "dealer": -2671, "foreign": -99484, "total": -3538, "trust": 98617}, "options_oi": {"date": "2026-12-24", "dealer": 9368, "foreign": 13503, "total": -2738, "trust": -25609}, "large_traders": {"all_contracts": 12468, "date": "2026-12-24", "far": -539, "near": 13007, "near_month": "202701"}, "deltas": {"futures_oi": {"foreign": -881, "trust": 2252, "dealer": -588, "total": 783}, "options_oi": {"foreign": -252, "trust": -2123, "dealer": 3837, "total": 1462}, "large_traders": {"all_contracts": 3566, "near": 3612, "far": -46}}}}}</script>
+  <script>
+    const state = {
+      dataset: null,
+      currentIndex: 0,
+    };
+
+    function esc(v) {
+      if (v === null || v === undefined) return "--";
+      return String(v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function valCls(v) {
+      if (v === null || v === undefined || v === 0) return "flat";
+      return v > 0 ? "up" : "down";
+    }
+    function rowTint(v) {
+      if (v === null || v === undefined || v === 0) return "tint-flat";
+      return v > 0 ? "tint-up" : "tint-down";
+    }
+    function cellTint(v) {
+      if (v === null || v === undefined || v === 0) return "";
+      return v > 0 ? "cell-up" : "cell-down";
+    }
+    function fmtNum(v, decimals = 2, signed = false) {
+      if (v === null || v === undefined) return "--";
+      const absStr = Math.abs(v).toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+      if (v < 0) return "-" + absStr;
+      if (signed && v > 0) return "+" + absStr;
+      return absStr;
+    }
+    function fmtInt(v, signed = false) {
+      if (v === null || v === undefined) return "--";
+      const absStr = Math.abs(Math.round(v)).toLocaleString("en-US");
+      if (v < 0) return "-" + absStr;
+      if (signed && v > 0) return "+" + absStr;
+      return absStr;
+    }
+    function fmtArrow(v, decimals = 2) {
+      if (v === null || v === undefined) return "--";
+      if (v > 0) return "▲ " + fmtNum(v, decimals, false);
+      if (v < 0) return "▼ " + fmtNum(Math.abs(v), decimals, false);
+      return fmtNum(0, decimals, false);
+    }
+    function fmtPct(v) {
+      if (v === null || v === undefined) return "--";
+      return fmtNum(v, 2, true) + "%";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function renderRecord(rec) {
+      const twseIdx = (rec.twse && rec.twse.index) || {};
+      const tpexIdx = (rec.tpex && rec.tpex.index) || {};
+      const twseB = (rec.twse && rec.twse.breadth) || {};
+      const tpexB = (rec.tpex && rec.tpex.breadth) || {};
+      const txDay = rec.tx_day || {};
+      const txNight = rec.tx_night || {};
+      const ftse = rec.ftse_taiwan || {};
+      const inst = rec.institutional || {};
+      const fOi = rec.futures_oi || {};
+      const oOi = rec.options_oi || {};
+      const dfOi = (rec.deltas && rec.deltas.futures_oi) || {};
+      const doOi = (rec.deltas && rec.deltas.options_oi) || {};
+      const lt = rec.large_traders || {};
+      const dlt = (rec.deltas && rec.deltas.large_traders) || {};
+
+      const txDayLbl = txDay.contract ? `台指期日盤 (${txDay.contract})` : "台指期日盤";
+      const txNightLbl = txNight.contract ? `台指期盤後 (${txNight.contract})` : "台指期盤後";
+      let ftseSub = "";
+      if (ftse.symbol) ftseSub = `(${ftse.session || ""} ${ftse.updated || ""})`.trim();
+      else if (ftse.note) ftseSub = `(${ftse.note})`;
+      const nearLbl = lt.near_month ? `近月 (${lt.near_month})` : "近月";
+
+      document.getElementById("headerSub").textContent =
+        `每日收盤自動更新 • 已收錄 ${state.dataset.dates.length} 個交易日`;
+      document.getElementById("metaLine").innerHTML =
+        `交易日：<strong>${esc(rec.date)}</strong>　│　增減基準日：<strong>${esc(rec.prev_date || "無")}</strong>　│　資料產出：${esc(rec.generated_at || "--")}`;
+
+      const oiRows = [
+        ["外資", "foreign", false],
+        ["投信", "trust", false],
+        ["自營商", "dealer", false],
+        ["統計", "total", true],
+      ].map(([lbl, key, isTot]) => `
+        <tr class="${isTot ? "total-row" : ""}">
+          <td class="col-l bold">${lbl}</td>
+          <td class="${valCls(dfOi[key])} ${cellTint(dfOi[key])} bold">${fmtInt(dfOi[key], true)}</td>
+          <td class="${valCls(fOi[key])} bold">${fmtInt(fOi[key], true)}</td>
+          <td class="${valCls(doOi[key])} ${cellTint(doOi[key])} bold">${fmtInt(doOi[key], true)}</td>
+          <td class="${valCls(oOi[key])} bold">${fmtInt(oOi[key], true)}</td>
+        </tr>
+      `).join("");
+
+      const totCls = (inst.total_yi || 0) > 0 ? "inst-total" : ((inst.total_yi || 0) < 0 ? "inst-total-down" : "");
+      const fdNote = inst.foreign_dealer_yi
+        ? `<span>外資自營：<b class="${valCls(inst.foreign_dealer_yi)}">${fmtNum(inst.foreign_dealer_yi, 2, true)} 億</b></span>`
+        : "";
+
+      document.getElementById("dashboardRoot").innerHTML = `
+        <div class="col-stack">
+          <section class="panel">
+            <div class="panel-head"><span>上市櫃指數 & 成交金額</span><span class="unit">成交單位：億元</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th class="col-l">市場</th><th>收盤指數</th><th>漲跌</th><th>漲跌%</th><th>成交(億)</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="${rowTint(twseIdx.change)}">
+                    <td class="col-l bold">加權</td>
+                    <td class="big-num">${fmtNum(twseIdx.close, 2)}</td>
+                    <td class="${valCls(twseIdx.change)} bold">${fmtArrow(twseIdx.change, 2)}</td>
+                    <td class="${valCls(twseIdx.pct)} heavy">${fmtPct(twseIdx.pct)}</td>
+                    <td class="bold">${fmtNum(twseIdx.turnover_yi, 2)}</td>
+                  </tr>
+                  <tr class="${rowTint(tpexIdx.change)}">
+                    <td class="col-l bold">櫃買</td>
+                    <td class="big-num">${fmtNum(tpexIdx.close, 2)}</td>
+                    <td class="${valCls(tpexIdx.change)} bold">${fmtArrow(tpexIdx.change, 2)}</td>
+                    <td class="${valCls(tpexIdx.pct)} heavy">${fmtPct(tpexIdx.pct)}</td>
+                    <td class="bold">${fmtNum(tpexIdx.turnover_yi, 2)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><span>上市櫃漲跌家數</span><span class="unit">統計範圍：股票</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th class="col-l">市場</th><th class="col-c">漲停</th><th class="col-c">上漲</th><th class="col-c">平盤</th><th class="col-c">下跌</th><th class="col-c">跌停</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-l bold">上市</td>
+                    <td class="col-c cell-lu">${fmtInt(twseB.limit_up)}</td>
+                    <td class="col-c up bold">${fmtInt(twseB.up)}</td>
+                    <td class="col-c flat">${fmtInt(twseB.flat)}</td>
+                    <td class="col-c down bold">${fmtInt(twseB.down)}</td>
+                    <td class="col-c cell-ld">${fmtInt(twseB.limit_down)}</td>
+                  </tr>
+                  <tr>
+                    <td class="col-l bold">上櫃</td>
+                    <td class="col-c cell-lu">${fmtInt(tpexB.limit_up)}</td>
+                    <td class="col-c up bold">${fmtInt(tpexB.up)}</td>
+                    <td class="col-c flat">${fmtInt(tpexB.flat)}</td>
+                    <td class="col-c down bold">${fmtInt(tpexB.down)}</td>
+                    <td class="col-c cell-ld">${fmtInt(tpexB.limit_down)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><span>台指期 / 富台指</span><span class="unit">近月契約報價</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th class="col-l">商品</th><th>指數</th><th>漲跌</th><th>漲跌%</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="${rowTint(txDay.change)}">
+                    <td class="col-l bold">${esc(txDayLbl)}</td>
+                    <td class="big-num">${fmtNum(txDay.close, 0)}</td>
+                    <td class="${valCls(txDay.change)} bold">${fmtArrow(txDay.change, 0)}</td>
+                    <td class="${valCls(txDay.pct)} heavy">${fmtPct(txDay.pct)}</td>
+                  </tr>
+                  <tr class="${rowTint(txNight.change)}">
+                    <td class="col-l bold">${esc(txNightLbl)}</td>
+                    <td class="big-num">${fmtNum(txNight.close, 0)}</td>
+                    <td class="${valCls(txNight.change)} bold">${fmtArrow(txNight.change, 0)}</td>
+                    <td class="${valCls(txNight.pct)} heavy">${fmtPct(txNight.pct)}</td>
+                  </tr>
+                  <tr class="${rowTint(ftse.change)}">
+                    <td class="col-l bold">富台指 <span class="sub-tag">${esc(ftseSub)}</span></td>
+                    <td class="big-num">${fmtNum(ftse.close, 2)}</td>
+                    <td class="${valCls(ftse.change)} bold">${fmtArrow(ftse.change, 2)}</td>
+                    <td class="${valCls(ftse.pct)} heavy">${fmtPct(ftse.pct)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-stack">
+          <section class="panel">
+            <div class="panel-head"><span>三大法人現貨買賣超</span><span class="unit">單位：億元</span></div>
+            <div class="inst-grid">
+              <div class="inst-cell ${cellTint(inst.foreign_yi)}">
+                <span class="inst-name">外資</span>
+                <span class="inst-val ${valCls(inst.foreign_yi)}">${fmtNum(inst.foreign_yi, 2, true)}</span>
+              </div>
+              <div class="inst-cell ${cellTint(inst.trust_yi)}">
+                <span class="inst-name">投信</span>
+                <span class="inst-val ${valCls(inst.trust_yi)}">${fmtNum(inst.trust_yi, 2, true)}</span>
+              </div>
+              <div class="inst-cell ${cellTint(inst.dealer_total_yi)}">
+                <span class="inst-name">自營總額</span>
+                <span class="inst-val ${valCls(inst.dealer_total_yi)}">${fmtNum(inst.dealer_total_yi, 2, true)}</span>
+              </div>
+              <div class="inst-cell ${totCls}">
+                <span class="inst-name heavy">合計</span>
+                <span class="inst-val ${valCls(inst.total_yi)}">${fmtNum(inst.total_yi, 2, true)}</span>
+              </div>
+            </div>
+            <div class="inst-subbar">
+              <span>自營自買：<b class="${valCls(inst.dealer_prop_yi)}">${fmtNum(inst.dealer_prop_yi, 2, true)} 億</b></span>
+              <span>自營避險：<b class="${valCls(inst.dealer_hedge_yi)}">${fmtNum(inst.dealer_hedge_yi, 2, true)} 億</b></span>
+              ${fdNote}
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><span>三大法人期貨 / 選擇權未平倉</span><span class="unit">單位：口數</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th class="col-l">身份別</th><th>期貨增減</th><th>期貨淨部位</th><th>選擇權增減</th><th>選擇權淨部位</th></tr>
+                </thead>
+                <tbody>${oiRows}</tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><span>十大特定人臺股期貨未平倉</span><span class="unit">單位：口數</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th class="col-l">契約別</th><th>日增減</th><th>淨部位</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight-row ${rowTint(lt.all_contracts)}">
+                    <td class="col-l">十大特定人 (全部)</td>
+                    <td class="${valCls(dlt.all_contracts)}">${fmtArrow(dlt.all_contracts, 0)}</td>
+                    <td class="${valCls(lt.all_contracts)} big-num">${fmtInt(lt.all_contracts, true)}</td>
+                  </tr>
+                  <tr>
+                    <td class="col-l bold">${esc(nearLbl)}</td>
+                    <td class="${valCls(dlt.near)} ${cellTint(dlt.near)} bold">${fmtArrow(dlt.near, 0)}</td>
+                    <td class="${valCls(lt.near)} bold">${fmtInt(lt.near, true)}</td>
+                  </tr>
+                  <tr>
+                    <td class="col-l bold">遠月 (全部-近月)</td>
+                    <td class="${valCls(dlt.far)} ${cellTint(dlt.far)} bold">${fmtArrow(dlt.far, 0)}</td>
+                    <td class="${valCls(lt.far)} bold">${fmtInt(lt.far, true)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function buildShareText(rec) {
+      const ti = (rec.twse && rec.twse.index) || {};
+      const pi = (rec.tpex && rec.tpex.index) || {};
+      const inst = rec.institutional || {};
+      const f = rec.futures_oi || {};
+      const df = (rec.deltas && rec.deltas.futures_oi) || {};
+      const lt = rec.large_traders || {};
+      const dlt = (rec.deltas && rec.deltas.large_traders) || {};
+      return [
+        `📊 台股期貨盤後 (${rec.date})`,
+        `• 加權：${fmtNum(ti.close,2)} (${fmtArrow(ti.change,2)} / ${fmtPct(ti.pct)}) 量 ${fmtNum(ti.turnover_yi,1)}億`,
+        `• 櫃買：${fmtNum(pi.close,2)} (${fmtArrow(pi.change,2)} / ${fmtPct(pi.pct)}) 量 ${fmtNum(pi.turnover_yi,1)}億`,
+        `• 三大法人現貨：合計 ${fmtNum(inst.total_yi,2,true)}億（外 ${fmtNum(inst.foreign_yi,2,true)} / 投 ${fmtNum(inst.trust_yi,2,true)} / 自 ${fmtNum(inst.dealer_total_yi,2,true)}）`,
+        `• 外資期貨未平倉：${fmtInt(f.foreign,true)}口 (日增減 ${fmtInt(df.foreign,true)})`,
+        `• 十大特定人期貨：${fmtInt(lt.all_contracts,true)}口 (日增減 ${fmtInt(dlt.all_contracts,true)})`,
+      ].join("\n");
+    }
+
+    function updateView() {
+      const dates = state.dataset.dates;
+      const d = dates[state.currentIndex];
+      const rec = state.dataset.records[d];
+      document.getElementById("dateSelect").value = d;
+      // dates is descending (index 0 = latest)
+      document.getElementById("btnNext").disabled = state.currentIndex <= 0;
+      document.getElementById("btnPrev").disabled = state.currentIndex >= dates.length - 1;
+      renderRecord(rec);
+    }
+
+    async function init() {
+      let ds = JSON.parse(document.getElementById("embedded-data").textContent);
+      // When served over HTTP/HTTPS, try fetching fresh data.json with cache-busting
+      if (location.protocol.startsWith("http")) {
+        try {
+          const resp = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+          if (resp.ok) ds = await resp.json();
+        } catch (_) {}
+      }
+      state.dataset = ds;
+      const sel = document.getElementById("dateSelect");
+      sel.innerHTML = ds.dates.map((d, i) => `<option value="${d}">${d}${i === 0 ? " (最新)" : ""}</option>`).join("");
+      sel.addEventListener("change", () => {
+        state.currentIndex = ds.dates.indexOf(sel.value);
+        updateView();
+      });
+      document.getElementById("btnPrev").addEventListener("click", () => {
+        if (state.currentIndex < ds.dates.length - 1) {
+          state.currentIndex++;
+          updateView();
+        }
+      });
+      document.getElementById("btnNext").addEventListener("click", () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          updateView();
+        }
+      });
+      document.getElementById("btnCopy").addEventListener("click", async () => {
+        const d = ds.dates[state.currentIndex];
+        const text = buildShareText(ds.records[d]);
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("已複製今日盤後摘要！");
+        } catch (_) {
+          showToast("複製失敗，請手動選取文字");
+        }
+      });
+      updateView();
+    }
+    init();
+  </script>
+</body>
+</html>
