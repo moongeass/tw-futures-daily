@@ -1,7 +1,8 @@
 {
-  "updated_at": "2026-12-29 15:40:04",
-  "latest_date": "2026-12-29",
+  "updated_at": "2026-12-30 15:40:04",
+  "latest_date": "2026-12-30",
   "dates": [
+    "2026-12-30",
     "2026-12-29",
     "2026-12-28",
     "2026-12-24",
@@ -869,87 +870,87 @@
       "prev_date": "2026-12-28",
       "generated_at": "2026-12-29 15:40:01",
       "twse": {
+        "breadth": {
+          "down": 167,
+          "flat": 73,
+          "limit_down": 0,
+          "limit_up": 40,
+          "up": 832
+        },
         "date": "2026-12-29",
         "index": {
-          "close": 38774.44,
           "change": 904.1,
+          "close": 38774.44,
           "pct": 2.39,
           "turnover_yi": 5415.77
-        },
-        "breadth": {
-          "limit_up": 40,
-          "up": 832,
-          "flat": 73,
-          "down": 167,
-          "limit_down": 0
         }
       },
       "tpex": {
+        "breadth": {
+          "down": 184,
+          "flat": 69,
+          "limit_down": 1,
+          "limit_up": 46,
+          "up": 624
+        },
         "date": "2026-12-29",
         "index": {
-          "close": 300.75,
           "change": 11.88,
+          "close": 300.75,
           "pct": 4.11,
           "turnover_yi": 1390.37
-        },
-        "breadth": {
-          "limit_up": 46,
-          "up": 624,
-          "flat": 69,
-          "down": 184,
-          "limit_down": 1
         }
       },
       "institutional": {
         "date": "2026-12-29",
-        "foreign_yi": 224.44,
-        "foreign_dealer_yi": 0.0,
-        "trust_yi": 80.55,
-        "dealer_prop_yi": 50.32,
         "dealer_hedge_yi": 23.11,
+        "dealer_prop_yi": 50.32,
         "dealer_total_yi": 73.43,
-        "total_yi": 378.42
+        "foreign_dealer_yi": 0.0,
+        "foreign_yi": 224.44,
+        "total_yi": 378.42,
+        "trust_yi": 80.55
       },
       "tx_day": {
-        "contract": "202701",
-        "close": 39062.0,
         "change": 1079.0,
+        "close": 39062.0,
+        "contract": "202701",
         "pct": 2.84
       },
       "tx_night": {
-        "contract": "202701",
-        "close": 38627.0,
         "change": 644.0,
+        "close": 38627.0,
+        "contract": "202701",
         "pct": 1.7
       },
       "ftse_taiwan": {
-        "symbol": "TWNZ26",
-        "session": "T+1",
-        "close": 3310.0,
         "change": 17.75,
+        "close": 3310.0,
         "pct": 0.54,
+        "session": "T+1",
+        "symbol": "TWNZ26",
         "updated": "12/29 15:18"
       },
       "futures_oi": {
         "date": null,
-        "foreign": -101994,
-        "trust": 101311,
         "dealer": -4364,
-        "total": -5047
+        "foreign": -101994,
+        "total": -5047,
+        "trust": 101311
       },
       "options_oi": {
         "date": null,
-        "foreign": 11225,
-        "trust": -28287,
         "dealer": 14303,
-        "total": -2759
+        "foreign": 11225,
+        "total": -2759,
+        "trust": -28287
       },
       "large_traders": {
-        "date": "2026-12-29",
-        "near_month": "202701",
         "all_contracts": 15069,
+        "date": "2026-12-29",
+        "far": -699,
         "near": 15768,
-        "far": -699
+        "near_month": "202701"
       },
       "deltas": {
         "futures_oi": {
@@ -968,6 +969,113 @@
           "all_contracts": 2713,
           "near": 2814,
           "far": -101
+        }
+      }
+    },
+    "2026-12-30": {
+      "date": "2026-12-30",
+      "prev_date": "2026-12-29",
+      "generated_at": "2026-12-30 15:40:01",
+      "twse": {
+        "date": "2026-12-30",
+        "index": {
+          "close": 39075.91,
+          "change": 301.47,
+          "pct": 0.78,
+          "turnover_yi": 4695.08
+        },
+        "breadth": {
+          "limit_up": 16,
+          "up": 521,
+          "flat": 104,
+          "down": 441,
+          "limit_down": 1
+        }
+      },
+      "tpex": {
+        "date": "2026-12-30",
+        "index": {
+          "close": 299.96,
+          "change": -0.79,
+          "pct": -0.26,
+          "turnover_yi": 1536.02
+        },
+        "breadth": {
+          "limit_up": 34,
+          "up": 420,
+          "flat": 92,
+          "down": 352,
+          "limit_down": 2
+        }
+      },
+      "institutional": {
+        "date": "2026-12-30",
+        "foreign_yi": -164.41,
+        "foreign_dealer_yi": 0.0,
+        "trust_yi": 14.92,
+        "dealer_prop_yi": 66.16,
+        "dealer_hedge_yi": -2.11,
+        "dealer_total_yi": 64.05,
+        "total_yi": -85.44
+      },
+      "tx_day": {
+        "contract": "202701",
+        "close": 39205.0,
+        "change": 126.0,
+        "pct": 0.32
+      },
+      "tx_night": {
+        "contract": "202701",
+        "close": 38709.0,
+        "change": -370.0,
+        "pct": -0.95
+      },
+      "ftse_taiwan": {
+        "symbol": "TWNZ26",
+        "session": "T",
+        "close": 3293.75,
+        "change": 1.5,
+        "pct": 0.05,
+        "updated": "12/30 14:05"
+      },
+      "futures_oi": {
+        "date": null,
+        "foreign": -104552,
+        "trust": 100671,
+        "dealer": -3416,
+        "total": -7297
+      },
+      "options_oi": {
+        "date": null,
+        "foreign": 12949,
+        "trust": -23047,
+        "dealer": 5400,
+        "total": -4698
+      },
+      "large_traders": {
+        "date": "2026-12-30",
+        "near_month": "202701",
+        "all_contracts": 12084,
+        "near": 12837,
+        "far": -753
+      },
+      "deltas": {
+        "futures_oi": {
+          "foreign": -2558,
+          "trust": -640,
+          "dealer": 948,
+          "total": -2250
+        },
+        "options_oi": {
+          "foreign": 1724,
+          "trust": 5240,
+          "dealer": -8903,
+          "total": -1939
+        },
+        "large_traders": {
+          "all_contracts": -2985,
+          "near": -2931,
+          "far": -54
         }
       }
     }
